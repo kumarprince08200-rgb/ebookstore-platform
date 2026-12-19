@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BookWorm — E-Bookstore Platform</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --secondary: #4f46e5;
+            --bg: #f8fafc;
+            --card-bg: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --badge-bg: #eff6ff;
+            --badge-text: #1d4ed8;
+            --radius: 12px;
+            --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+        body { background-color: var(--bg); color: var(--text-main); line-height: 1.5; padding-bottom: 60px; }
+
+        /* Top Notification / Banner */
+        .top-banner { background: #0f172a; color: #f8fafc; font-size: 0.85rem; padding: 10px 16px; text-align: center; display: flex; justify-content: center; align-items: center; gap: 12px; }
+        .top-banner span.badge { background: #3b82f6; padding: 2px 10px; border-radius: 9999px; font-weight: 700; font-size: 0.75rem; text-transform: uppercase; }
+
+        /* Header */
+        header { background: #ffffff; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 100; box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.05); }
+        .header-container { max-width: 1200px; margin: 0 auto; padding: 14px 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+        .logo { font-size: 1.45rem; font-weight: 800; color: var(--primary); text-decoration: none; display: flex; align-items: center; gap: 8px; letter-spacing: -0.5px; }
+        .search-bar { flex: 1; max-width: 480px; position: relative; }
+        .search-bar input { width: 100%; padding: 10px 16px 10px 40px; border-radius: 9999px; border: 1px solid var(--border); background: #f1f5f9; font-size: 0.9rem; outline: none; transition: all 0.2s; }
+        .search-bar input:focus { background: #fff; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37,99,235,0.15); }
+        .search-icon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--text-muted); font-size: 0.9rem; }
+
+        .nav-actions { display: flex; align-items: center; gap: 12px; }
+        .btn { padding: 9px 16px; border-radius: 8px; font-size: 0.9rem; font-weight: 600; cursor: pointer; transition: all 0.2s; border: none; display: inline-flex; align-items: center; gap: 6px; }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-primary:hover { background: var(--primary-hover); }
+        .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text-main); }
+        .btn-outline:hover { background: #f1f5f9; }
+        .btn-success { background: var(--success); color: white; }
+        .btn-danger { background: var(--danger); color: white; }
+        .btn-sm { padding: 6px 12px; font-size: 0.8rem; }
+
+        .points-pill { background: #fef3c7; color: #92400e; padding: 6px 14px; border-radius: 9999px; font-size: 0.85rem; font-weight: 700; display: flex; align-items: center; gap: 6px; border: 1px solid #fde68a; }
+        .cart-btn { position: relative; }
+        .cart-badge { position: absolute; top: -6px; right: -6px; background: var(--danger); color: white; border-radius: 9999px; font-size: 0.7rem; font-weight: 700; min-width: 18px; height: 18px; display: flex; align-items: center; justify-content: center; padding: 0 4px; }
+
+        /* Main Container */
+        .main-container { max-width: 1200px; margin: 24px auto; padding: 0 24px; }
+
+        /* Filter Controls */
+        .controls-card { background: white; border-radius: var(--radius); padding: 16px 20px; border: 1px solid var(--border); box-shadow: var(--shadow); margin-bottom: 24px; display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between; }
+        .category-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+        .chip { padding: 7px 16px; border-radius: 9999px; font-size: 0.85rem; font-weight: 500; cursor: pointer; border: 1px solid var(--border); background: white; color: var(--text-muted); transition: all 0.2s; }
+        .chip.active, .chip:hover { background: var(--primary); color: white; border-color: var(--primary); }
+        .dropdown-filter { display: flex; align-items: center; gap: 8px; }
+        .dropdown-filter select { padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border); font-size: 0.85rem; background: white; color: var(--text-main); outline: none; }
+
+        /* Section Headings */
+        .section-title { font-size: 1.35rem; font-weight: 800; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; letter-spacing: -0.3px; }
+        .section-subtitle { color: var(--text-muted); font-size: 0.9rem; margin-top: -10px; margin-bottom: 20px; }
+
+        /* Book Grid */
+        .product-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 22px; margin-bottom: 40px; }
+        .book-card { background: white; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); transition: transform 0.2s, box-shadow 0.2s; display: flex; flex-direction: column; position: relative; }
+        .book-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
+        .book-cover { height: 160px; background: linear-gradient(135deg, #1e293b, #3b82f6); display: flex; align-items: center; justify-content: center; padding: 16px; position: relative; color: white; text-align: center; }
+        .book-cover .cover-title { font-size: 1.05rem; font-weight: 700; line-height: 1.3; }
+        .book-cover .cover-author { font-size: 0.8rem; opacity: 0.85; margin-top: 6px; }
+        .book-body { padding: 18px; display: flex; flex-direction: column; flex: 1; }
+        .book-meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+        .book-category { font-size: 0.75rem; font-weight: 600; text-transform: uppercase; color: var(--badge-text); background: var(--badge-bg); padding: 3px 8px; border-radius: 4px; }
+        .book-brand { font-size: 0.75rem; color: var(--text-muted); }
+        .book-title { font-size: 1rem; font-weight: 700; color: var(--text-main); margin-bottom: 6px; cursor: pointer; }
+        .book-title:hover { color: var(--primary); }
+        .book-desc { font-size: 0.82rem; color: var(--text-muted); margin-bottom: 14px; flex: 1; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        
+        .delivery-tag { font-size: 0.78rem; background: #f0fdf4; color: #166534; padding: 5px 10px; border-radius: 6px; margin-bottom: 14px; display: flex; align-items: center; gap: 4px; border: 1px solid #bbf7d0; font-weight: 500; }
+        .price-stock-row { display: flex; justify-content: space-between; align-items: center; margin-top: auto; padding-top: 12px; border-top: 1px solid var(--border); }
+        .price { font-size: 1.3rem; font-weight: 800; color: var(--text-main); }
+        .stock-tag { font-size: 0.75rem; font-weight: 600; }
+        .stock-tag.in { color: var(--success); }
+        .stock-tag.out { color: var(--danger); }
+
+        /* Recommendations Section */
+        .recs-container { background: #ffffff; border-radius: var(--radius); padding: 24px; border: 1px solid var(--border); box-shadow: var(--shadow); margin-bottom: 36px; }
+
+        /* Modals & Drawers */
+        .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 1000; padding: 16px; opacity: 0; pointer-events: none; transition: opacity 0.2s; }
+        .modal-overlay.active { opacity: 1; pointer-events: auto; }
+        .modal-box { background: white; border-radius: var(--radius); max-width: 580px; width: 100%; max-height: 90vh; overflow-y: auto; padding: 24px; box-shadow: var(--shadow-lg); position: relative; transform: translateY(10px); transition: transform 0.2s; }
+        .modal-overlay.active .modal-box { transform: translateY(0); }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; border-bottom: 1px solid var(--border); padding-bottom: 12px; }
+        .modal-title { font-size: 1.25rem; font-weight: 800; }
+        .close-btn { background: none; border: none; font-size: 1.5rem; cursor: pointer; color: var(--text-muted); line-height: 1; }
+
+        /* Cart & Checkout Specifics */
+        .cart-item { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--border); }
+        .cart-item-info { flex: 1; }
+        .cart-item-title { font-weight: 700; font-size: 0.95rem; }
+        .cart-item-price { color: var(--text-muted); font-size: 0.85rem; }
+        .qty-controls { display: flex; align-items: center; gap: 6px; }
+        .qty-btn { width: 30px; height: 30px; border-radius: 6px; border: 1px solid var(--border); background: white; cursor: pointer; font-weight: 700; }
+        .qty-val { font-weight: 700; min-width: 24px; text-align: center; }
+
+        .checkout-summary { background: #f8fafc; border-radius: 8px; padding: 16px; margin: 16px 0; border: 1px solid var(--border); }
+        .summary-row { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 0.9rem; }
+        .summary-row.total { font-weight: 800; font-size: 1.2rem; border-top: 1px solid var(--border); padding-top: 10px; margin-top: 8px; }
+
+        .form-group { margin-bottom: 14px; }
+        .form-group label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 4px; }
+        .form-group input, .form-group select { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 0.9rem; outline: none; }
+        .form-group input:focus { border-color: var(--primary); }
+
+        /* Order History Cards */
+        .order-card { background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 16px; margin-bottom: 14px; }
+        .order-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
+        .order-status { font-size: 0.75rem; font-weight: 700; padding: 3px 8px; border-radius: 4px; }
+        .status-PAID { background: #dcfce7; color: #166534; }
+        .status-CANCELLED { background: #fee2e2; color: #991b1b; }
+        .status-PENDING_PAYMENT { background: #fef3c7; color: #92400e; }
+
+        /* Toast Message */
+        .toast { position: fixed; bottom: 20px; right: 20px; background: #0f172a; color: white; padding: 12px 20px; border-radius: 8px; font-size: 0.9rem; box-shadow: var(--shadow-lg); z-index: 2000; display: none; }
+        .toast.show { display: block; animation: slideIn 0.3s forwards; }
+
+        @keyframes slideIn { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+    </style>
+</head>
+<body>
+
+    <!-- Notification Header -->
+    <div class="top-banner">
+        <span>🎉 <span class="badge">CAPSTONE DEMO</span> E-Bookstore Platform with Loyalty Gift Points, Intelligent Recommendations & 48hr Cancellation</span>
+    </div>
+
+    <!-- Navigation Header -->
+    <header>
+        <div class="header-container">
+            <a href="#" class="logo" onclick="app.resetFilter()">
+                📚 <span>BookWorm</span>
+            </a>
+
+            <div class="search-bar">
+                <span class="search-icon">🔍</span>
+                <input type="text" id="searchInput" placeholder="Search books by title, author, or keyword..." oninput="app.handleSearch()">
+            </div>
+
+            <div class="nav-actions">
+                <div class="points-pill" title="Redeem points for instant discounts on orders!">
+                    🎁 <span id="userPoints">350</span> Gift Points
+                </div>
+
+                <button class="btn btn-outline" onclick="app.openOrderHistory()">
+                    📦 Orders
+                </button>
+
+                <button class="btn btn-primary cart-btn" onclick="app.openCart()">
+                    🛒 Cart
+                    <span class="cart-badge" id="cartCount">0</span>
+                </button>
+
+                <button class="btn btn-outline" id="authBtn">
+                    👤 Rahul Sharma
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-container">
+
+        <!-- Controls / Filters -->
+        <div class="controls-card">
+            <div class="category-chips" id="categoryChips">
+                <!-- Dynamically Rendered -->
+            </div>
+
+            <div class="dropdown-filter">
+                <label for="brandSelect" style="font-size: 0.85rem; font-weight: 600; color: var(--text-muted);">Publisher:</label>
+                <select id="brandSelect" onchange="app.handleBrandChange()">
+                    <option value="">All Publishers</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Recommended Section (Customer Journey: Recommends items based on Order History) -->
+        <div class="recs-container" id="recommendationsSection">
+            <h2 class="section-title">✨ Recommended For You</h2>
+            <p class="section-subtitle">Personalized book recommendations curated from your recent purchases & reading interests.</p>
+            <div class="product-grid" id="recommendationsGrid">
+                <!-- Dynamically Rendered -->
+            </div>
+        </div>
+
+        <!-- Catalogue Book Grid -->
+        <div>
+            <h2 class="section-title">📖 Explore All Books</h2>
+            <div class="product-grid" id="productGrid">
+                <!-- Dynamically Rendered -->
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Shopping Cart Modal -->
+    <div class="modal-overlay" id="cartModal">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3 class="modal-title">🛒 Your Shopping Cart</h3>
+                <button class="close-btn" onclick="app.closeModals()">&times;</button>
+            </div>
+            <div id="cartItemsList">
+                <!-- Items Rendered Here -->
+            </div>
+            <div class="checkout-summary" id="cartSummary" style="display: none;">
+                <div class="summary-row">
+                    <span>Subtotal:</span>
+                    <span id="cartSubtotal">₹0.00</span>
+                </div>
+                <div class="summary-row">
+                    <span>Estimated Shipping:</span>
+                    <span style="color: var(--success); font-weight: 600;">FREE</span>
+                </div>
+                <div class="summary-row total">
+                    <span>Total:</span>
+                    <span id="cartTotal">₹0.00</span>
+                </div>
+                <button class="btn btn-primary" style="width: 100%; margin-top: 14px; justify-content: center; font-size: 0.95rem; padding: 12px;" onclick="app.startCheckout()">
+                    Proceed to Delivery & Payment &rarr;
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Checkout & Payment Modal -->
+    <div class="modal-overlay" id="checkoutModal">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3 class="modal-title">💳 Checkout & Delivery</h3>
+                <button class="close-btn" onclick="app.closeModals()">&times;</button>
+            </div>
+
+            <!-- Delivery Address -->
+            <div class="form-group">
+                <label>📍 Select Delivery Address</label>
+                <select id="checkoutAddressSelect">
+                    <option value="1">Rahul Sharma — 402 Palm Heights, Indiranagar, Bengaluru, KA 560038</option>
+                    <option value="2">Rahul Sharma (Office) — Tech Park Tower B, Outer Ring Road, Bengaluru, KA 560103</option>
+                    <option value="3">Rahul Sharma (Home) — 12B Green Valley, Andheri West, Mumbai, MH 400053</option>
+                </select>
+            </div>
+
+            <!-- Gift Points Redemption -->
+            <div style="background: #fefce8; border: 1px solid #fef08a; padding: 14px; border-radius: 8px; margin-bottom: 16px;">
+                <div style="font-weight: 700; font-size: 0.85rem; color: #854d0e; margin-bottom: 4px;">🎁 Redeem Loyalty Gift Points</div>
+                <p style="font-size: 0.8rem; color: #713f12; margin-bottom: 10px;">1 Gift Point = ₹1.00 instant discount. You have <strong id="availPointsSpan">350</strong> points available.</p>
+                <div style="display: flex; gap: 10px; align-items: center;">
+                    <input type="number" id="pointsToRedeemInput" min="0" max="350" step="10" value="100" style="width: 110px; padding: 6px;" oninput="app.recalculateCheckout()">
+                    <span style="font-size: 0.85rem; font-weight: 700; color: #854d0e;" id="pointsDiscountLabel">Discount: -₹100.00</span>
+                </div>
+            </div>
+
+            <!-- Payment Method -->
+            <div class="form-group">
+                <label>💳 Payment Method</label>
+                <select id="paymentMethodSelect" onchange="app.togglePaymentInputs()">
+                    <option value="UPI_CARD">UPI / Credit Card / Debit Card (Indian Banks)</option>
+                    <option value="NET_BANKING">Net Banking (HDFC / SBI / ICICI / Axis)</option>
+                    <option value="GIFT_POINTS">Pay Full Amount with Gift Points</option>
+                </select>
+            </div>
+
+            <div id="cardDetailsGroup">
+                <div class="form-group">
+                    <label>Card Number / UPI ID</label>
+                    <input type="text" id="cardNumberInput" placeholder="4111 2222 3333 4444 or username@okaxis" value="4111 2222 3333 4444">
+                </div>
+                <div style="display: flex; gap: 12px;">
+                    <div class="form-group" style="flex: 1;">
+                        <label>Expiry Date</label>
+                        <input type="text" id="cardExpiryInput" placeholder="MM/YY" value="12/28">
+                    </div>
+                    <div class="form-group" style="width: 100px;">
+                        <label>CVV</label>
+                        <input type="password" id="cardCvvInput" placeholder="123" value="789">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Summary -->
+            <div class="checkout-summary">
+                <div class="summary-row">
+                    <span>Subtotal:</span>
+                    <span id="chkSubtotal">₹0.00</span>
+                </div>
+                <div class="summary-row" style="color: #854d0e;">
+                    <span>Points Redeemed:</span>
+                    <span id="chkDiscount">-₹0.00</span>
+                </div>
+                <div class="summary-row total">
+                    <span>Final Amount:</span>
+                    <span id="chkTotal">₹0.00</span>
+                </div>
+                <div class="summary-row" style="color: var(--success); font-size: 0.82rem; margin-top: 6px;">
+                    <span>Points to earn on this purchase:</span>
+                    <span id="chkEarned">+25 Gift Points</span>
+                </div>
+            </div>
+
+            <button class="btn btn-success" style="width: 100%; justify-content: center; font-size: 1rem; padding: 13px;" onclick="app.submitOrder()">
+                ✅ Complete Payment & Confirm Purchase
+            </button>
+        </div>
+    </div>
+
+    <!-- Order History Modal -->
+    <div class="modal-overlay" id="orderHistoryModal">
+        <div class="modal-box" style="max-width: 680px;">
+            <div class="modal-header">
+                <h3 class="modal-title">📦 Your Order History</h3>
+                <button class="close-btn" onclick="app.closeModals()">&times;</button>
+            </div>
+            <div id="orderListContainer">
+                <!-- Orders Rendered Here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Product Detail & Related Products Modal -->
+    <div class="modal-overlay" id="productModal">
+        <div class="modal-box" style="max-width: 640px;">
+            <div class="modal-header">
+                <h3 class="modal-title" id="pModalTitle">Book Details</h3>
+                <button class="close-btn" onclick="app.closeModals()">&times;</button>
+            </div>
+            <div id="productDetailBody">
+                <!-- Detail Content -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast">Item added to cart!</div>
+
+    <!-- Application Script -->
+    <script>
+        const STORE_DATA = {
+            categories: [
+                { id: 1, name: "Fiction & Literature" },
+                { id: 2, name: "Science & Technology" },
+                { id: 3, name: "Business & Economics" },
+                { id: 4, name: "History & Biography" },
+                { id: 5, name: "Philosophy & Thought" },
+                { id: 6, name: "Self-Help & Personal Growth" }
+            ],
+            brands: [
+                { id: 1, name: "O'Reilly Media" },
+                { id: 2, name: "Penguin Random House" },
+                { id: 3, name: "HarperCollins" },
+                { id: 4, name: "MIT Press" },
+                { id: 5, name: "Simon & Schuster" },
+                { id: 6, name: "Bloomsbury" }
+            ],
+            products: [
+                { id: 1, title: "Designing Data-Intensive Applications", author: "Martin Kleppmann", categoryId: 2, brandId: 1, price: 1499.00, stock: 35, deliveryDays: 3, description: "The definitive guide to the architecture, scalability, and reliability of modern data systems." },
+                { id: 2, title: "Clean Architecture: A Craftsman's Guide", author: "Robert C. Martin", categoryId: 2, brandId: 1, price: 899.00, stock: 20, deliveryDays: 2, description: "Practical software structure and design rules from universal software architecture principles." },
+                { id: 3, title: "Deep Learning", author: "Ian Goodfellow, Yoshua Bengio", categoryId: 2, brandId: 4, price: 1850.00, stock: 15, deliveryDays: 4, description: "Comprehensive mathematical background and deep learning techniques by leading pioneers." },
+                { id: 4, title: "Structure and Interpretation of Computer Programs", author: "Harold Abelson, Gerald Sussman", categoryId: 2, brandId: 4, price: 1250.00, stock: 10, deliveryDays: 5, description: "Iconic foundational computer science text exploring computational models and abstractions." },
+                { id: 5, title: "To Kill a Mockingbird", author: "Harper Lee", categoryId: 1, brandId: 3, price: 399.00, stock: 50, deliveryDays: 2, description: "A timeless masterpiece of American literature exploring justice, compassion, and courage." },
+                { id: 6, title: "1984", author: "George Orwell", categoryId: 1, brandId: 2, price: 299.00, stock: 60, deliveryDays: 2, description: "Classic dystopian novel depicting total surveillance, totalitarianism, and truth manipulation." },
+                { id: 7, title: "The Great Gatsby", author: "F. Scott Fitzgerald", categoryId: 1, brandId: 5, price: 349.00, stock: 40, deliveryDays: 3, description: "A critique of the American Dream set in the Roaring Twenties on Long Island." },
+                { id: 8, title: "Harry Potter and the Philosopher's Stone", author: "J.K. Rowling", categoryId: 1, brandId: 6, price: 499.00, stock: 45, deliveryDays: 2, description: "The magical beginning of Harry Potter's journey at Hogwarts School of Witchcraft and Wizardry." },
+                { id: 9, title: "The Lean Startup", author: "Eric Ries", categoryId: 3, brandId: 2, price: 599.00, stock: 30, deliveryDays: 3, description: "How today's entrepreneurs use continuous innovation to create radically successful businesses." },
+                { id: 10, title: "Zero to One: Notes on Startups", author: "Peter Thiel, Blake Masters", categoryId: 3, brandId: 2, price: 549.00, stock: 25, deliveryDays: 2, description: "Perspectives on building companies that create new things and conquer the future." },
+                { id: 11, title: "Thinking, Fast and Slow", author: "Daniel Kahneman", categoryId: 3, brandId: 2, price: 499.00, stock: 40, deliveryDays: 3, description: "Nobel laureate Kahneman explores the dual systems driving human choices and judgment." },
+                { id: 12, title: "Sapiens: A Brief History of Humankind", author: "Yuval Noah Harari", categoryId: 4, brandId: 3, price: 599.00, stock: 50, deliveryDays: 2, description: "A groundbreaking narrative of how Homo sapiens came to dominate planet Earth." },
+                { id: 13, title: "Guns, Germs, and Steel", author: "Jared Diamond", categoryId: 4, brandId: 2, price: 475.00, stock: 20, deliveryDays: 4, description: "Pulitzer Prize-winning analysis of the geographic factors shaping human civilizations." },
+                { id: 14, title: "Meditations", author: "Marcus Aurelius", categoryId: 5, brandId: 2, price: 299.00, stock: 45, deliveryDays: 2, description: "Personal reflections and Stoic wisdom from the Roman Emperor on resilience and virtue." },
+                { id: 15, title: "Beyond Good and Evil", author: "Friedrich Nietzsche", categoryId: 5, brandId: 2, price: 349.00, stock: 30, deliveryDays: 3, description: "A critique of traditional Western morality, philosophy, and truth." },
+                { id: 16, title: "Atomic Habits", author: "James Clear", categoryId: 6, brandId: 2, price: 550.00, stock: 70, deliveryDays: 2, description: "An easy and proven way to build good habits, break bad ones, and achieve remarkable results." }
+            ]
+        };
+
+        class EbookStoreApp {
+            constructor() {
+                this.user = { name: "Rahul Sharma", email: "rahul@ebookstore.com", points: 350 };
+                this.selectedCategory = null;
+                this.selectedBrand = "";
+                this.searchQuery = "";
+                this.cart = [];
+                this.orders = [
+                    {
+                        id: 1001,
+                        createdAt: new Date(Date.now() - 12 * 3600 * 1000).toISOString(),
+                        status: "PAID",
+                        paymentMethod: "UPI_CARD",
+                        items: [{ productId: 1, quantity: 1, unitPrice: 1499.00 }],
+                        subtotal: 1499.00,
+                        pointsRedeemed: 0,
+                        discount: 0,
+                        total: 1499.00,
+                        pointsEarned: 75,
+                        cancellable: true,
+                        estimatedDelivery: this.getDeliveryDate(3)
+                    }
+                ];
+                this.init();
+            }
+
+            init() {
+                this.renderCategories();
+                this.renderBrands();
+                this.renderProducts();
+                this.renderRecommendations();
+                this.updateCartBadge();
+                this.updateUserPoints();
+            }
+
+            formatRupee(val) {
+                return "₹" + Number(val).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            }
+
+            getDeliveryDate(days) {
+                const d = new Date();
+                d.setDate(d.getDate() + days);
+                return d.toLocaleDateString("en-IN", { weekday: "short", month: "short", day: "numeric" });
+            }
+
+            renderCategories() {
+                const container = document.getElementById("categoryChips");
+                let html = `<div class="chip ${this.selectedCategory === null ? 'active' : ''}" onclick="app.selectCategory(null)">All Categories</div>`;
+                STORE_DATA.categories.forEach(c => {
+                    html += `<div class="chip ${this.selectedCategory === c.id ? 'active' : ''}" onclick="app.selectCategory(${c.id})">${c.name}</div>`;
+                });
+                container.innerHTML = html;
+            }
+
+            renderBrands() {
+                const select = document.getElementById("brandSelect");
+                STORE_DATA.brands.forEach(b => {
+                    const opt = document.createElement("option");
+                    opt.value = b.id;
+                    opt.textContent = b.name;
+                    select.appendChild(opt);
+                });
+            }
+
+            selectCategory(catId) {
+                this.selectedCategory = catId;
+                this.renderCategories();
+                this.renderProducts();
+            }
+
+            handleBrandChange() {
+                const select = document.getElementById("brandSelect");
+                this.selectedBrand = select.value ? parseInt(select.value) : "";
+                this.renderProducts();
+            }
+
+            handleSearch() {
+                this.searchQuery = document.getElementById("searchInput").value.trim().toLowerCase();
+                this.renderProducts();
+            }
+
+            resetFilter() {
+                this.selectedCategory = null;
+                this.selectedBrand = "";
+                this.searchQuery = "";
+                document.getElementById("searchInput").value = "";
+                document.getElementById("brandSelect").value = "";
+                this.renderCategories();
+                this.renderProducts();
+            }
+
+            getFilteredProducts() {
+                return STORE_DATA.products.filter(p => {
+                    if (this.selectedCategory && p.categoryId !== this.selectedCategory) return false;
+                    if (this.selectedBrand && p.brandId !== this.selectedBrand) return false;
+                    if (this.searchQuery) {
+                        const matchTitle = p.title.toLowerCase().includes(this.searchQuery);
+                        const matchAuthor = p.author.toLowerCase().includes(this.searchQuery);
+                        const matchDesc = p.description.toLowerCase().includes(this.searchQuery);
+                        if (!matchTitle && !matchAuthor && !matchDesc) return false;
+                    }
+                    return true;
+                });
+            }
+
+            renderProducts() {
+                const grid = document.getElementById("productGrid");
+                const items = this.getFilteredProducts();
+                if (items.length === 0) {
+                    grid.innerHTML = `<div style="grid-column: 1 / -1; text-align: center; padding: 40px; color: var(--text-muted);">No books found matching your criteria.</div>`;
+                    return;
+                }
+
+                grid.innerHTML = items.map(p => this.createProductCardHtml(p)).join("");
+            }
+
+            renderRecommendations() {
+                const grid = document.getElementById("recommendationsGrid");
+                // Find categories customer previously purchased (from orders)
+                const purchasedProductIds = [];
+                this.orders.forEach(o => o.items.forEach(i => purchasedProductIds.push(i.productId)));
+                const purchasedCats = STORE_DATA.products.filter(p => purchasedProductIds.includes(p.id)).map(p => p.categoryId);
+
+                let recs = STORE_DATA.products.filter(p => purchasedCats.includes(p.categoryId) && !purchasedProductIds.includes(p.id));
+                if (recs.length === 0) {
+                    recs = STORE_DATA.products.slice(0, 4);
+                } else {
+                    recs = recs.slice(0, 4);
+                }
+
+                grid.innerHTML = recs.map(p => this.createProductCardHtml(p)).join("");
+            }
+
+            createProductCardHtml(p) {
+                const cat = STORE_DATA.categories.find(c => c.id === p.categoryId)?.name || "Book";
+                const brand = STORE_DATA.brands.find(b => b.id === p.brandId)?.name || "Publisher";
+                const delivery = this.getDeliveryDate(p.deliveryDays);
+
+                return `
+                    <div class="book-card">
+                        <div class="book-cover">
+                            <div>
+                                <div class="cover-title">${p.title}</div>
+                                <div class="cover-author">${p.author}</div>
+                            </div>
+                        </div>
+                        <div class="book-body">
+                            <div class="book-meta">
+                                <span class="book-category">${cat}</span>
+                                <span class="book-brand">${brand}</span>
+                            </div>
+                            <h3 class="book-title" onclick="app.openProductModal(${p.id})">${p.title}</h3>
+                            <p class="book-desc">${p.description}</p>
+                            <div class="delivery-tag">
+                                🚚 Tentative Delivery by <strong>${delivery}</strong>
+                            </div>
+                            <div class="price-stock-row">
+                                <div>
+                                    <div class="price">${this.formatRupee(p.price)}</div>
+                                    <div class="stock-tag ${p.stock > 0 ? 'in' : 'out'}">${p.stock > 0 ? 'In Stock (' + p.stock + ')' : 'Out of Stock'}</div>
+                                </div>
+                                <button class="btn btn-primary btn-sm" onclick="app.addToCart(${p.id})">
+                                    🛒 Add to Basket
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            openProductModal(id) {
+                const p = STORE_DATA.products.find(x => x.id === id);
+                if (!p) return;
+                const cat = STORE_DATA.categories.find(c => c.id === p.categoryId)?.name;
+                const brand = STORE_DATA.brands.find(b => b.id === p.brandId)?.name;
+                const delivery = this.getDeliveryDate(p.deliveryDays);
+
+                const related = STORE_DATA.products.filter(x => x.categoryId === p.categoryId && x.id !== p.id).slice(0, 3);
+
+                document.getElementById("pModalTitle").textContent = p.title;
+                document.getElementById("productDetailBody").innerHTML = `
+                    <div style="margin-bottom: 16px;">
+                        <span class="book-category">${cat}</span> &bull; <span style="color: var(--text-muted); font-size: 0.85rem;">Publisher: ${brand}</span>
+                        <div style="margin-top: 8px; font-size: 0.95rem; font-weight: 600;">Author: ${p.author}</div>
+                        <p style="margin-top: 10px; color: var(--text-muted); font-size: 0.9rem;">${p.description}</p>
+                        <div class="delivery-tag" style="margin-top: 12px;">
+                            🚚 Tentative Delivery: <strong>${delivery}</strong> (Free Express Delivery)
+                        </div>
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 16px;">
+                            <div class="price">${this.formatRupee(p.price)}</div>
+                            <button class="btn btn-primary" onclick="app.addToCart(${p.id}); app.closeModals();">🛒 Add to Basket</button>
+                        </div>
+                    </div>
+                    <hr style="border: none; border-top: 1px solid var(--border); margin: 20px 0;">
+                    <h4 style="font-size: 1rem; margin-bottom: 12px;">Related Books in ${cat}</h4>
+                    <div style="display: flex; flex-direction: column; gap: 8px;">
+                        ${related.map(r => `
+                            <div style="display: flex; justify-content: space-between; align-items: center; background: #f8fafc; padding: 10px 14px; border-radius: 8px; border: 1px solid var(--border);">
+                                <div>
+                                    <div style="font-weight: 600; font-size: 0.85rem;">${r.title}</div>
+                                    <div style="font-size: 0.78rem; color: var(--text-muted); font-weight: 700;">${this.formatRupee(r.price)}</div>
+                                </div>
+                                <button class="btn btn-outline btn-sm" onclick="app.addToCart(${r.id}); app.showToast('Added ' + '${r.title.replace(/'/g, "\\'")}' + ' to basket');">Add</button>
+                            </div>
+                        `).join("")}
+                    </div>
+                `;
+                document.getElementById("productModal").classList.add("active");
+            }
+
+            addToCart(productId) {
+                const product = STORE_DATA.products.find(p => p.id === productId);
+                if (!product || product.stock <= 0) {
+                    this.showToast("Sorry, this book is out of stock!");
+                    return;
+                }
+
+                const existing = this.cart.find(item => item.productId === productId);
+                if (existing) {
+                    if (existing.quantity + 1 > product.stock) {
+                        this.showToast(`Cannot add more. Available stock: ${product.stock}`);
+                        return;
+                    }
+                    existing.quantity++;
+                } else {
+                    this.cart.push({ productId, quantity: 1 });
+                }
+
+                this.updateCartBadge();
+                this.showToast(`Added "${product.title}" to basket!`);
+            }
+
+            updateCartBadge() {
+                const count = this.cart.reduce((sum, item) => sum + item.quantity, 0);
+                document.getElementById("cartCount").textContent = count;
+            }
+
+            updateUserPoints() {
+                document.getElementById("userPoints").textContent = this.user.points;
+                const el = document.getElementById("availPointsSpan");
+                if (el) el.textContent = this.user.points;
+            }
+
+            openCart() {
+                const container = document.getElementById("cartItemsList");
+                const summary = document.getElementById("cartSummary");
+
+                if (this.cart.length === 0) {
+                    container.innerHTML = `<div style="text-align: center; padding: 40px; color: var(--text-muted);">Your shopping cart is empty.<br><button class="btn btn-primary" style="margin-top: 14px;" onclick="app.closeModals()">Browse Books</button></div>`;
+                    summary.style.display = "none";
+                } else {
+                    let subtotal = 0;
+                    container.innerHTML = this.cart.map(item => {
+                        const p = STORE_DATA.products.find(x => x.id === item.productId);
+                        const lineTotal = p.price * item.quantity;
+                        subtotal += lineTotal;
+                        return `
+                            <div class="cart-item">
+                                <div class="cart-item-info">
+                                    <div class="cart-item-title">${p.title}</div>
+                                    <div class="cart-item-price">${this.formatRupee(p.price)} each</div>
+                                </div>
+                                <div class="qty-controls">
+                                    <button class="qty-btn" onclick="app.changeQty(${item.productId}, -1)">-</button>
+                                    <span class="qty-val">${item.quantity}</span>
+                                    <button class="qty-btn" onclick="app.changeQty(${item.productId}, 1)">+</button>
+                                </div>
+                                <div style="font-weight: 700; width: 80px; text-align: right;">${this.formatRupee(lineTotal)}</div>
+                            </div>
+                        `;
+                    }).join("");
+
+                    document.getElementById("cartSubtotal").textContent = this.formatRupee(subtotal);
+                    document.getElementById("cartTotal").textContent = this.formatRupee(subtotal);
+                    summary.style.display = "block";
+                }
+
+                document.getElementById("cartModal").classList.add("active");
+            }
+
+            changeQty(productId, delta) {
+                const item = this.cart.find(i => i.productId === productId);
+                const p = STORE_DATA.products.find(x => x.id === productId);
+                if (item) {
+                    const newQty = item.quantity + delta;
+                    if (newQty <= 0) {
+                        this.cart = this.cart.filter(i => i.productId !== productId);
+                    } else if (newQty > p.stock) {
+                        this.showToast(`Max available stock is ${p.stock}`);
+                        return;
+                    } else {
+                        item.quantity = newQty;
+                    }
+                }
+                this.updateCartBadge();
+                this.openCart();
+            }
+
+            startCheckout() {
+                this.closeModals();
+                const subtotal = this.cart.reduce((sum, item) => {
+                    const p = STORE_DATA.products.find(x => x.id === item.productId);
+                    return sum + (p.price * item.quantity);
+                }, 0);
+
+                const pointsInput = document.getElementById("pointsToRedeemInput");
+                pointsInput.max = this.user.points;
+                pointsInput.value = Math.min(100, this.user.points);
+
+                this.recalculateCheckout();
+                document.getElementById("checkoutModal").classList.add("active");
+            }
+
+            recalculateCheckout() {
+                const subtotal = this.cart.reduce((sum, item) => {
+                    const p = STORE_DATA.products.find(x => x.id === item.productId);
+                    return sum + (p.price * item.quantity);
+                }, 0);
+
+                const pointsInput = document.getElementById("pointsToRedeemInput");
+                let pts = parseInt(pointsInput.value) || 0;
+                if (pts > this.user.points) pts = this.user.points;
+                if (pts < 0) pts = 0;
+
+                // 1 Gift Point = ₹1.00 instant discount
+                const discount = Math.min(subtotal, pts * 1.0);
+                const total = Math.max(0, subtotal - discount);
+                // 5% points earned on purchase (1 pt per ₹20 spent)
+                const earned = Math.floor(total * 0.05);
+
+                document.getElementById("chkSubtotal").textContent = this.formatRupee(subtotal);
+                document.getElementById("chkDiscount").textContent = `-${this.formatRupee(discount)} (${pts} pts)`;
+                document.getElementById("chkTotal").textContent = this.formatRupee(total);
+                document.getElementById("chkEarned").textContent = `+${earned} Gift Points`;
+                document.getElementById("pointsDiscountLabel").textContent = `Discount: -${this.formatRupee(discount)}`;
+            }
+
+            togglePaymentInputs() {
+                const method = document.getElementById("paymentMethodSelect").value;
+                const cardGroup = document.getElementById("cardDetailsGroup");
+                cardGroup.style.display = method === "GIFT_POINTS" ? "none" : "block";
+            }
+
+            submitOrder() {
+                if (this.cart.length === 0) return;
+
+                const subtotal = this.cart.reduce((sum, item) => {
+                    const p = STORE_DATA.products.find(x => x.id === item.productId);
+                    return sum + (p.price * item.quantity);
+                }, 0);
+
+                let pts = parseInt(document.getElementById("pointsToRedeemInput").value) || 0;
+                pts = Math.min(pts, this.user.points);
+                const discount = Math.min(subtotal, pts * 1.0);
+                const total = Math.max(0, subtotal - discount);
+                const paymentMethod = document.getElementById("paymentMethodSelect").value;
+
+                if (paymentMethod === "GIFT_POINTS") {
+                    const requiredPts = Math.ceil(total);
+                    if (this.user.points < pts + requiredPts) {
+                        this.showToast("Insufficient gift points to pay remaining total!");
+                        return;
+                    }
+                    this.user.points -= (pts + requiredPts);
+                } else {
+                    this.user.points -= pts;
+                    const earned = Math.floor(total * 0.05);
+                    this.user.points += earned;
+                }
+
+                // Decrement stock
+                this.cart.forEach(item => {
+                    const p = STORE_DATA.products.find(x => x.id === item.productId);
+                    p.stock -= item.quantity;
+                });
+
+                // Create Order
+                const newOrder = {
+                    id: 1000 + this.orders.length + 1,
+                    createdAt: new Date().toISOString(),
+                    status: "PAID",
+                    paymentMethod: paymentMethod,
+                    items: [...this.cart.map(i => ({
+                        productId: i.productId,
+                        quantity: i.quantity,
+                        unitPrice: STORE_DATA.products.find(x => x.id === i.productId).price
+                    }))],
+                    subtotal: subtotal,
+                    pointsRedeemed: pts,
+                    discount: discount,
+                    total: total,
+                    pointsEarned: Math.floor(total * 0.05),
+                    cancellable: true,
+                    estimatedDelivery: this.getDeliveryDate(3)
+                };
+
+                this.orders.unshift(newOrder);
+                this.cart = [];
+                this.updateCartBadge();
+                this.updateUserPoints();
+                this.renderProducts();
+                this.renderRecommendations();
+                this.closeModals();
+
+                this.showToast(`🎉 Payment Confirmed! Order #${newOrder.id} placed successfully.`);
+                setTimeout(() => this.openOrderHistory(), 800);
+            }
+
+            openOrderHistory() {
+                const container = document.getElementById("orderListContainer");
+                if (this.orders.length === 0) {
+                    container.innerHTML = `<div style="text-align: center; padding: 40px; color: var(--text-muted);">You have no previous orders.</div>`;
+                } else {
+                    container.innerHTML = this.orders.map(o => {
+                        const dateStr = new Date(o.createdAt).toLocaleString("en-IN");
+                        const canCancel = o.status === "PAID" && (Date.now() - new Date(o.createdAt).getTime()) < 48 * 3600 * 1000;
+
+                        return `
+                            <div class="order-card">
+                                <div class="order-head">
+                                    <div>
+                                        <strong>Order #${o.id}</strong>
+                                        <div style="font-size: 0.78rem; color: var(--text-muted);">${dateStr}</div>
+                                    </div>
+                                    <span class="order-status status-${o.status}">${o.status}</span>
+                                </div>
+                                <div style="margin-bottom: 10px;">
+                                    ${o.items.map(it => {
+                                        const p = STORE_DATA.products.find(x => x.id === it.productId);
+                                        return `<div style="font-size: 0.85rem; display: flex; justify-content: space-between; margin-bottom: 4px;">
+                                            <span>${p ? p.title : 'Book'} &times; ${it.quantity}</span>
+                                            <span style="font-weight: 600;">${this.formatRupee(it.unitPrice * it.quantity)}</span>
+                                        </div>`;
+                                    }).join("")}
+                                </div>
+                                <div style="display: flex; justify-content: space-between; font-size: 0.85rem; color: var(--text-muted); border-top: 1px dashed var(--border); padding-top: 8px;">
+                                    <span>Total: <strong>${this.formatRupee(o.total)}</strong> (Redeemed: ${o.pointsRedeemed} pts)</span>
+                                    <span>🚚 Est. Delivery: ${o.estimatedDelivery}</span>
+                                </div>
+                                <div style="display: flex; gap: 8px; justify-content: flex-end; margin-top: 12px;">
+                                    <button class="btn btn-outline btn-sm" onclick="app.buyAgain(${o.id})">
+                                        🔁 Buy In Again
+                                    </button>
+                                    ${canCancel ? `
+                                        <button class="btn btn-danger btn-sm" onclick="app.cancelOrder(${o.id})">
+                                            Cancel Order (48h)
+                                        </button>
+                                    ` : ''}
+                                </div>
+                            </div>
+                        `;
+                    }).join("");
+                }
+
+                document.getElementById("orderHistoryModal").classList.add("active");
+            }
+
+            buyAgain(orderId) {
+                const order = this.orders.find(o => o.id === orderId);
+                if (!order) return;
+                order.items.forEach(it => {
+                    this.addToCart(it.productId);
+                });
+                this.closeModals();
+                this.openCart();
+                this.showToast("Items from previous order loaded into basket!");
+            }
+
+            cancelOrder(orderId) {
+                const order = this.orders.find(o => o.id === orderId);
+                if (!order || order.status !== "PAID") return;
+
+                if (confirm(`Are you sure you want to cancel Order #${order.id}? All product stock and ${order.pointsRedeemed} gift points will be refunded.`)) {
+                    // Restore stock
+                    order.items.forEach(it => {
+                        const p = STORE_DATA.products.find(x => x.id === it.productId);
+                        if (p) p.stock += it.quantity;
+                    });
+
+                    // Refund points
+                    this.user.points += order.pointsRedeemed;
+                    this.user.points = Math.max(0, this.user.points - order.pointsEarned);
+
+                    order.status = "CANCELLED";
+                    this.updateUserPoints();
+                    this.renderProducts();
+                    this.openOrderHistory();
+                    this.showToast(`Order #${order.id} cancelled. Stock & points refunded.`);
+                }
+            }
+
+            closeModals() {
+                document.querySelectorAll(".modal-overlay").forEach(m => m.classList.remove("active"));
+            }
+
+            showToast(msg) {
+                const t = document.getElementById("toast");
+                t.textContent = msg;
+                t.classList.add("show");
+                setTimeout(() => t.classList.remove("show"), 3000);
+            }
+        }
+
+        const app = new EbookStoreApp();
+    </script>
+</body>
+</html>
