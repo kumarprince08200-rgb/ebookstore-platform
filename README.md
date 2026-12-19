@@ -255,7 +255,6 @@ ebookstore/
 │           └── application.properties
 ├── index.html                   # Interactive Single Page Web Application (INR ₹)
 ├── server.ps1                   # Lightweight PowerShell HTTP server
-├── DEVELOPMENT_STEPS_EXPLANATION.txt # Capstone video presentation script & POV report
 ├── pom.xml                      # Maven dependencies and build configuration
 └── README.md                    # Project documentation
 ```
