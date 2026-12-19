@@ -1,0 +1,663 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "E-Bookstore Platform API",
+    "description": "RESTful Backend APIs for E-Bookstore platform with catalogue browsing, order history, buy-again, loyalty gift points, and checkout features.",
+    "version": "1.0.0",
+    "contact": {
+      "name": "E-Bookstore Support",
+      "email": "support@ebookstore.com"
+    }
+  },
+  "servers": [
+    {
+      "url": "http://localhost:8080",
+      "description": "Spring Boot Backend Server"
+    },
+    {
+      "url": "http://localhost:3000",
+      "description": "Local Web & API Server"
+    }
+  ],
+  "tags": [
+    { "name": "Authentication", "description": "User registration, login, and profile" },
+    { "name": "Categories", "description": "Browse book categories" },
+    { "name": "Brands", "description": "Browse book brands/publishers" },
+    { "name": "Products", "description": "Browse, search, and view book details and recommendations" },
+    { "name": "Cart", "description": "Shopping cart management" },
+    { "name": "Addresses", "description": "Delivery address management" },
+    { "name": "Orders & Checkout", "description": "Checkout, payment, order history, buy-again, and cancellation" }
+  ],
+  "paths": {
+    "/api/auth/register": {
+      "post": {
+        "tags": ["Authentication"],
+        "summary": "Register a new user",
+        "description": "Creates a new user account with initial loyalty gift points.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/RegisterRequest" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "User registered successfully",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/AuthResponse" }
+              }
+            }
+          },
+          "400": { "description": "Validation error" },
+          "409": { "description": "Email already in use" }
+        }
+      }
+    },
+    "/api/auth/login": {
+      "post": {
+        "tags": ["Authentication"],
+        "summary": "Login to user account",
+        "description": "Authenticates user and returns JWT-like bearer token.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/LoginRequest" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Login successful",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/AuthResponse" }
+              }
+            }
+          },
+          "401": { "description": "Invalid credentials" }
+        }
+      }
+    },
+    "/api/auth/me": {
+      "get": {
+        "tags": ["Authentication"],
+        "summary": "Get current authenticated user profile",
+        "security": [{ "BearerAuth": [] }],
+        "responses": {
+          "200": {
+            "description": "Profile retrieved",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/UserDto" }
+              }
+            }
+          },
+          "401": { "description": "Unauthorized" }
+        }
+      }
+    },
+    "/api/categories": {
+      "get": {
+        "tags": ["Categories"],
+        "summary": "List all categories",
+        "responses": {
+          "200": {
+            "description": "List of categories",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/CategoryDto" }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/brands": {
+      "get": {
+        "tags": ["Brands"],
+        "summary": "List all publishers/brands",
+        "responses": {
+          "200": {
+            "description": "List of brands",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/BrandDto" }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/products": {
+      "get": {
+        "tags": ["Products"],
+        "summary": "Search and filter products",
+        "parameters": [
+          { "name": "categoryId", "in": "query", "schema": { "type": "integer", "format": "int64" } },
+          { "name": "brandId", "in": "query", "schema": { "type": "integer", "format": "int64" } },
+          { "name": "search", "in": "query", "schema": { "type": "string" } },
+          { "name": "inStockOnly", "in": "query", "schema": { "type": "boolean" } },
+          { "name": "page", "in": "query", "schema": { "type": "integer", "default": 0 } },
+          { "name": "size", "in": "query", "schema": { "type": "integer", "default": 20 } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated list of products",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "content": { "type": "array", "items": { "$ref": "#/components/schemas/ProductDto" } },
+                    "totalElements": { "type": "integer" },
+                    "totalPages": { "type": "integer" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/products/{id}": {
+      "get": {
+        "tags": ["Products"],
+        "summary": "Get product details",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer", "format": "int64" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Product details",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ProductDto" }
+              }
+            }
+          },
+          "404": { "description": "Product not found" }
+        }
+      }
+    },
+    "/api/products/{id}/related": {
+      "get": {
+        "tags": ["Products"],
+        "summary": "Get related products in the same category",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer", "format": "int64" } },
+          { "name": "limit", "in": "query", "schema": { "type": "integer", "default": 4 } }
+        ],
+        "responses": {
+          "200": {
+            "description": "List of related products",
+            "content": {
+              "application/json": {
+                "schema": { "type": "array", "items": { "$ref": "#/components/schemas/ProductDto" } }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/products/recommendations": {
+      "get": {
+        "tags": ["Products"],
+        "summary": "Get recommended products based on order history",
+        "parameters": [
+          { "name": "limit", "in": "query", "schema": { "type": "integer", "default": 6 } }
+        ],
+        "security": [{ "BearerAuth": [] }],
+        "responses": {
+          "200": {
+            "description": "List of recommended products",
+            "content": {
+              "application/json": {
+                "schema": { "type": "array", "items": { "$ref": "#/components/schemas/ProductDto" } }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/cart": {
+      "get": {
+        "tags": ["Cart"],
+        "summary": "Get user shopping cart",
+        "security": [{ "BearerAuth": [] }],
+        "responses": {
+          "200": {
+            "description": "Current shopping cart",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/CartDto" }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["Cart"],
+        "summary": "Add or update item in shopping cart",
+        "security": [{ "BearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/CartItemRequest" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated shopping cart",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/CartDto" }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": ["Cart"],
+        "summary": "Clear entire shopping cart",
+        "security": [{ "BearerAuth": [] }],
+        "responses": {
+          "204": { "description": "Cart cleared" }
+        }
+      }
+    },
+    "/api/cart/items/{productId}": {
+      "put": {
+        "tags": ["Cart"],
+        "summary": "Update cart item quantity",
+        "security": [{ "BearerAuth": [] }],
+        "parameters": [
+          { "name": "productId", "in": "path", "required": true, "schema": { "type": "integer", "format": "int64" } },
+          { "name": "quantity", "in": "query", "required": true, "schema": { "type": "integer" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Updated cart",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/CartDto" }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": ["Cart"],
+        "summary": "Remove item from cart",
+        "security": [{ "BearerAuth": [] }],
+        "parameters": [
+          { "name": "productId", "in": "path", "required": true, "schema": { "type": "integer", "format": "int64" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Updated cart",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/CartDto" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/addresses": {
+      "get": {
+        "tags": ["Addresses"],
+        "summary": "List saved delivery addresses",
+        "security": [{ "BearerAuth": [] }],
+        "responses": {
+          "200": {
+            "description": "List of addresses",
+            "content": {
+              "application/json": {
+                "schema": { "type": "array", "items": { "$ref": "#/components/schemas/AddressDto" } }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["Addresses"],
+        "summary": "Add a new delivery address",
+        "security": [{ "BearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/AddressRequest" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Address created",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/AddressDto" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/orders/checkout": {
+      "post": {
+        "tags": ["Orders & Checkout"],
+        "summary": "Checkout shopping cart into an order",
+        "security": [{ "BearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/CheckoutRequest" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Order created pending payment",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/OrderDto" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/orders/{id}/pay": {
+      "post": {
+        "tags": ["Orders & Checkout"],
+        "summary": "Pay for an order",
+        "security": [{ "BearerAuth": [] }],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer", "format": "int64" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/PaymentRequest" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Payment confirmed and order placed",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/OrderDto" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/orders": {
+      "get": {
+        "tags": ["Orders & Checkout"],
+        "summary": "Get user order history",
+        "security": [{ "BearerAuth": [] }],
+        "responses": {
+          "200": {
+            "description": "List of user orders",
+            "content": {
+              "application/json": {
+                "schema": { "type": "array", "items": { "$ref": "#/components/schemas/OrderDto" } }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/orders/{id}": {
+      "get": {
+        "tags": ["Orders & Checkout"],
+        "summary": "Get single order details",
+        "security": [{ "BearerAuth": [] }],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer", "format": "int64" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Order details",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/OrderDto" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/orders/{id}/cancel": {
+      "post": {
+        "tags": ["Orders & Checkout"],
+        "summary": "Cancel an order within 48 hours",
+        "security": [{ "BearerAuth": [] }],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer", "format": "int64" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Order cancelled, points and stock refunded",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/OrderDto" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/orders/{id}/buy-again": {
+      "post": {
+        "tags": ["Orders & Checkout"],
+        "summary": "Buy order items again",
+        "security": [{ "BearerAuth": [] }],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer", "format": "int64" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Cart loaded with items from the past order",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/CartDto" }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "BearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "Enter the Bearer token returned from /api/auth/login or /api/auth/register."
+      }
+    },
+    "schemas": {
+      "RegisterRequest": {
+        "type": "object",
+        "required": ["name", "email", "password"],
+        "properties": {
+          "name": { "type": "string", "example": "Demo User" },
+          "email": { "type": "string", "format": "email", "example": "user@ebookstore.com" },
+          "password": { "type": "string", "minLength": 6, "example": "password123" }
+        }
+      },
+      "LoginRequest": {
+        "type": "object",
+        "required": ["email", "password"],
+        "properties": {
+          "email": { "type": "string", "format": "email", "example": "user@ebookstore.com" },
+          "password": { "type": "string", "example": "password123" }
+        }
+      },
+      "UserDto": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer", "format": "int64", "example": 1 },
+          "name": { "type": "string", "example": "Demo User" },
+          "email": { "type": "string", "example": "user@ebookstore.com" },
+          "giftPoints": { "type": "integer", "example": 350 }
+        }
+      },
+      "AuthResponse": {
+        "type": "object",
+        "properties": {
+          "token": { "type": "string", "example": "eyJhbGciOi..." },
+          "user": { "$ref": "#/components/schemas/UserDto" }
+        }
+      },
+      "CategoryDto": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer", "format": "int64", "example": 1 },
+          "name": { "type": "string", "example": "Science & Technology" }
+        }
+      },
+      "BrandDto": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer", "format": "int64", "example": 1 },
+          "name": { "type": "string", "example": "O'Reilly Media" }
+        }
+      },
+      "ProductDto": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer", "format": "int64", "example": 1 },
+          "title": { "type": "string", "example": "Designing Data-Intensive Applications" },
+          "author": { "type": "string", "example": "Martin Kleppmann" },
+          "description": { "type": "string" },
+          "price": { "type": "number", "format": "double", "example": 1499.00 },
+          "stock": { "type": "integer", "example": 35 },
+          "inStock": { "type": "boolean", "example": true },
+          "category": { "$ref": "#/components/schemas/CategoryDto" },
+          "brand": { "$ref": "#/components/schemas/BrandDto" },
+          "estimatedDelivery": { "type": "string", "format": "date", "example": "2026-12-22" }
+        }
+      },
+      "CartItemRequest": {
+        "type": "object",
+        "required": ["productId", "quantity"],
+        "properties": {
+          "productId": { "type": "integer", "format": "int64", "example": 1 },
+          "quantity": { "type": "integer", "minimum": 0, "maximum": 99, "example": 2 }
+        }
+      },
+      "CartItemDto": {
+        "type": "object",
+        "properties": {
+          "product": { "$ref": "#/components/schemas/ProductDto" },
+          "quantity": { "type": "integer", "example": 2 },
+          "lineTotal": { "type": "number", "format": "double", "example": 2998.00 }
+        }
+      },
+      "CartDto": {
+        "type": "object",
+        "properties": {
+          "items": { "type": "array", "items": { "$ref": "#/components/schemas/CartItemDto" } },
+          "subtotal": { "type": "number", "format": "double", "example": 2998.00 },
+          "totalQuantity": { "type": "integer", "example": 2 }
+        }
+      },
+      "AddressRequest": {
+        "type": "object",
+        "required": ["fullName", "line1", "city", "state", "postalCode", "country"],
+        "properties": {
+          "fullName": { "type": "string", "example": "Demo User" },
+          "line1": { "type": "string", "example": "402 Palm Heights, Indiranagar" },
+          "line2": { "type": "string", "example": "Near Metro" },
+          "city": { "type": "string", "example": "Bengaluru" },
+          "state": { "type": "string", "example": "Karnataka" },
+          "postalCode": { "type": "string", "example": "560038" },
+          "country": { "type": "string", "example": "India" }
+        }
+      },
+      "AddressDto": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer", "format": "int64", "example": 1 },
+          "fullName": { "type": "string" },
+          "line1": { "type": "string" },
+          "line2": { "type": "string" },
+          "city": { "type": "string" },
+          "state": { "type": "string" },
+          "postalCode": { "type": "string" },
+          "country": { "type": "string" }
+        }
+      },
+      "CheckoutRequest": {
+        "type": "object",
+        "required": ["addressId"],
+        "properties": {
+          "addressId": { "type": "integer", "format": "int64", "example": 1 },
+          "pointsToRedeem": { "type": "integer", "minimum": 0, "example": 100 }
+        }
+      },
+      "PaymentRequest": {
+        "type": "object",
+        "required": ["method"],
+        "properties": {
+          "method": { "type": "string", "enum": ["CREDIT_CARD", "DEBIT_CARD", "GIFT_POINTS"], "example": "CREDIT_CARD" },
+          "cardNumber": { "type": "string", "example": "4111222233334444" },
+          "cardHolder": { "type": "string", "example": "Demo User" },
+          "expiry": { "type": "string", "example": "12/28" },
+          "cvv": { "type": "string", "example": "789" }
+        }
+      },
+      "OrderItemDto": {
+        "type": "object",
+        "properties": {
+          "product": { "$ref": "#/components/schemas/ProductDto" },
+          "quantity": { "type": "integer", "example": 1 },
+          "unitPrice": { "type": "number", "format": "double", "example": 1499.00 },
+          "lineTotal": { "type": "number", "format": "double", "example": 1499.00 }
+        }
+      },
+      "OrderDto": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer", "format": "int64", "example": 1001 },
+          "status": { "type": "string", "enum": ["PENDING_PAYMENT", "PAID", "CANCELLED"], "example": "PAID" },
+          "paymentMethod": { "type": "string", "example": "CREDIT_CARD" },
+          "items": { "type": "array", "items": { "$ref": "#/components/schemas/OrderItemDto" } },
+          "address": { "$ref": "#/components/schemas/AddressDto" },
+          "subtotal": { "type": "number", "format": "double", "example": 1499.00 },
+          "pointsRedeemed": { "type": "integer", "example": 100 },
+          "discount": { "type": "number", "format": "double", "example": 100.00 },
+          "total": { "type": "number", "format": "double", "example": 1399.00 },
+          "pointsEarned": { "type": "integer", "example": 70 },
+          "createdAt": { "type": "string", "format": "date-time" },
+          "paidAt": { "type": "string", "format": "date-time" },
+          "cancelledAt": { "type": "string", "format": "date-time" },
+          "estimatedDelivery": { "type": "string", "format": "date" },
+          "cancellable": { "type": "boolean", "example": true },
+          "message": { "type": "string", "example": "Payment confirmed! Thank you for your purchase." }
+        }
+      }
+    }
+  }
+}
