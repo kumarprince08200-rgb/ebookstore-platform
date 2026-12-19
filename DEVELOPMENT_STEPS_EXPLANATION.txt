@@ -3,7 +3,7 @@ AI SPECIALIST CAPSTONE PROJECT: E-BOOKSTORE BACKEND DEVELOPMENT
 PRESENTATION SCRIPT & EXPERIENCE REPORT (MY POV WITH IBM BOB)
 ================================================================================
 
-Speaker / Developer: Rahul Sharma
+Speaker / Developer: User
 GitHub Repository: https://github.com/kumarprince08200-rgb/ebookstore-platform
 Pull Request: https://github.com/kumarprince08200-rgb/ebookstore-platform/pull/new/feature/api-implementation
 

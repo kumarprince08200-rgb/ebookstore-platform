@@ -139,8 +139,8 @@ public class DataInitializer implements CommandLineRunner {
 
         // 4. Demo User
         User demoUser = new User();
-        demoUser.setName("Rahul Sharma");
-        demoUser.setEmail("rahul@ebookstore.com");
+        demoUser.setName("Demo User");
+        demoUser.setEmail("user@ebookstore.com");
         demoUser.setPasswordHash(passwordEncoder.encode("password123"));
         demoUser.setGiftPoints(350);
         User savedUser = userRepository.save(demoUser);
@@ -148,7 +148,7 @@ public class DataInitializer implements CommandLineRunner {
         // 5. Demo Address (India)
         Address demoAddress = new Address();
         demoAddress.setUser(savedUser);
-        demoAddress.setFullName("Rahul Sharma");
+        demoAddress.setFullName("Demo User");
         demoAddress.setLine1("402 Palm Heights, Indiranagar");
         demoAddress.setLine2("Near Metro Station");
         demoAddress.setCity("Bengaluru");
