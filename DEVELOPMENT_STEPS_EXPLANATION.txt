@@ -1,170 +1,97 @@
 ================================================================================
-AI SPECIALIST CAPSTONE PROJECT: E-COMMERCE E-BOOKSTORE BACKEND SOLUTION
-DEVELOPMENT WORKFLOW & STEP-BY-STEP EXPLANATION (POWERED BY IBM BOB)
+AI SPECIALIST CAPSTONE PROJECT: E-BOOKSTORE BACKEND DEVELOPMENT
+PRESENTATION SCRIPT & EXPERIENCE REPORT (MY POV WITH IBM BOB)
 ================================================================================
 
-Candidate / Developer: Rahul Sharma (kumarprince08200-rgb)
-Project Repository: https://github.com/kumarprince08200-rgb/ebookstore-platform
-Branch: feature/api-implementation -> main
-IDE & AI Assistant: IBM Bob Agentic IDE
-Technologies: Java 17, Spring Boot 3.2.5, Spring Data JPA, Hibernate, PostgreSQL,
-              H2 Database, Springdoc OpenAPI 3.0, JUnit 5, Mockito, HTML5/CSS3/JS.
+Speaker / Developer: Rahul Sharma
+GitHub Repository: https://github.com/kumarprince08200-rgb/ebookstore-platform
+Pull Request: https://github.com/kumarprince08200-rgb/ebookstore-platform/pull/new/feature/api-implementation
 
 --------------------------------------------------------------------------------
-EXECUTIVE SUMMARY
+[00:00 - 00:30] 1. INTRODUCTION & OBJECTIVE
 --------------------------------------------------------------------------------
-This document outlines the systematic engineering process employed to build an
-enterprise-ready, full-stack backend solution for an E-Commerce E-Bookstore platform.
-Leveraging the agentic capabilities of IBM Bob, the entire development lifecycle—
-ranging from wireframe analysis, data modeling, API contract design, Spring Boot 
-implementation, database seeding, automated testing, localized Indian Rupee (INR) 
-adaptation, to Git version control—was executed with high precision, minimal turnaround
-time, and adherence to clean architecture principles.
+"Hello everyone! In this video, I will demonstrate how I designed, developed, and
+deployed the backend solution for our E-Commerce E-Bookstore platform as part of the
+AI Specialist Cloud FullStack Capstone Project.
+
+Throughout this journey, I collaborated closely with IBM Bob—an Agentic AI IDE—to
+move from high-level wireframes to a fully functional Spring Boot backend, interactive
+web application, automated test suites, and GitHub deployment."
 
 --------------------------------------------------------------------------------
-STEP 1: WIREFRAME & REQUIREMENTS ANALYSIS
+[00:30 - 01:15] 2. WIREFRAME ANALYSIS & API DESIGN (CONTRACT-FIRST)
 --------------------------------------------------------------------------------
-Using IBM Bob's multi-modal comprehension capabilities, the Capstone Project wireframe
-and customer journey specifications (Slides 3–11) were analyzed to extract core functional
-requirements and domain entities:
+"The first challenge was breaking down the 12 customer journeys from the Capstone
+wireframes—such as catalogue search, tentative delivery dates, cart management, loyalty
+gift point discounts, order history recommendations, 'Buy In Again', and 48-hour
+order cancellations.
 
-1. Customer Journeys Identified:
-   - User Registration & Authentication with Welcome Bonus Loyalty Points.
-   - Categorized Product Catalogue Browsing (Categories & Publishers/Brands).
-   - Dynamic Lead Time & Tentative Estimated Delivery Date Calculation.
-   - Intelligent Related Books suggestions in the same category.
-   - Shopping Basket management with real-time stock validation.
-   - Order-History Based Recommendations (recommending books matching previous orders).
-   - Checkout with Delivery Address Selection & Loyalty Gift Points Redemption.
-   - Flexible Multi-Option Payments (UPI, Cards, Net Banking, Gift Points).
-   - Live Order History with Status Tracking (PENDING_PAYMENT, PAID, CANCELLED).
-   - "Buy In Again" feature to quickly reorder past books.
-   - 48-Hour Order Cancellation Policy restoring inventory stock & gift points.
-
-2. Domain Model Extraction:
-   - User (id, name, email, passwordHash, giftPoints)
-   - Category (id, name)
-   - Brand / Publisher (id, name)
-   - Product (id, title, author, description, price, stock, deliveryDays, category, brand)
-   - CartItem (id, user, product, quantity)
-   - Address (id, user, fullName, line1, line2, city, state, postalCode, country)
-   - Order (id, user, address, status, paymentMethod, subtotal, pointsRedeemed, discount, total, pointsEarned, createdAt, paidAt, cancelledAt, estimatedDelivery)
-   - OrderItem (id, order, product, quantity, unitPrice)
+How IBM Bob helped me:
+I uploaded the Capstone specification to IBM Bob. Bob immediately extracted the core
+domain entities (Product, Category, Brand, CartItem, Address, Order, OrderItem, and User)
+and generated strongly-typed Java record DTOs and an OpenAPI 3.0 specification.
+This contract-first approach established clean architectural boundaries before writing
+any business logic."
 
 --------------------------------------------------------------------------------
-STEP 2: API SPECIFICATION & DTO DESIGN (CONTRACT-FIRST)
+[01:15 - 02:00] 3. SPRING BOOT BACKEND & COMPLEX BUSINESS LOGIC
 --------------------------------------------------------------------------------
-With IBM Bob, the complete REST API contract was structured with strongly-typed Java
-records in `com.ebookstore.dto.Dtos`:
+"Next, I needed to implement the backend services using Spring Boot 3.2.5, Spring Data
+JPA, and PostgreSQL/H2.
 
-- Authentication:
-  * POST /api/auth/register    -> RegisterRequest -> AuthResponse (JWT + User)
-  * POST /api/auth/login       -> LoginRequest    -> AuthResponse
-  * GET  /api/auth/me          -> UserDto (including current gift points)
-- Catalogue:
-  * GET  /api/categories       -> List<CategoryDto>
-  * GET  /api/brands           -> List<BrandDto>
-  * GET  /api/products         -> Page<ProductDto> (filter by category, brand, search keyword, in-stock)
-  * GET  /api/products/{id}    -> ProductDto (includes calculated estimatedDelivery)
-  * GET  /api/products/{id}/related -> List<ProductDto>
-  * GET  /api/products/recommendations -> List<ProductDto> (personalized from purchase history)
-- Shopping Cart:
-  * GET    /api/cart           -> CartDto (items, subtotal, totalQuantity)
-  * POST   /api/cart           -> CartItemRequest -> CartDto
-  * PUT    /api/cart/items/{id}-> CartDto
-  * DELETE /api/cart/items/{id}-> CartDto
-  * DELETE /api/cart           -> 204 No Content
-- Addresses:
-  * GET    /api/addresses      -> List<AddressDto>
-  * POST   /api/addresses      -> AddressRequest -> AddressDto
-  * DELETE /api/addresses/{id} -> 204 No Content
-- Orders & Checkout:
-  * POST   /api/orders/checkout-> CheckoutRequest (addressId, pointsToRedeem) -> OrderDto
-  * POST   /api/orders/{id}/pay-> PaymentRequest (method, card details) -> OrderDto
-  * GET    /api/orders         -> List<OrderDto> (sorted newest first with cancellable flag)
-  * GET    /api/orders/{id}    -> OrderDto
-  * POST   /api/orders/{id}/cancel -> OrderDto (within 48 hrs, restores stock & points)
-  * POST   /api/orders/{id}/buy-again -> CartDto (reloads previous order items into basket)
-  * GET    /api/orders/buy-again-items -> List<ProductDto>
+Problems I faced & How Bob solved them:
+1. Recommendation Engine: Writing queries to recommend books based on a user's past
+   purchased categories while excluding already-bought books was tricky. Bob crafted
+   custom JPQL queries and fallback algorithms in `CatalogueService` that handled edge cases seamlessly.
+2. 48-Hour Order Cancellation & Stock/Points Restoration: Cancelling an order within
+   48 hours required atomically restoring inventory stock and refunding redeemed gift
+   points while adjusting earned points. Bob structured this logic in `OrderService`
+   with proper transactional boundaries.
+3. Security: Bob implemented a lightweight HMAC-SHA256 token service and custom
+   `AuthInterceptor` that secured user actions while keeping catalogue browsing public."
 
 --------------------------------------------------------------------------------
-STEP 3: SPRING BOOT BACKEND IMPLEMENTATION
+[02:00 - 02:45] 4. OVERCOMING ENVIRONMENT HURDLES & LOCAL WEB DEMO
 --------------------------------------------------------------------------------
-IBM Bob orchestrated the generation of modular, maintainable, clean code across all layers:
+"During local development, I faced an environment challenge: Java and Maven were not
+configured in the system PATH, making it difficult to immediately inspect the UI and test
+the user flows.
 
-1. Persistence Layer (`com.ebookstore.repository.Repositories`):
-   - Spring Data JPA repositories with custom JPQL queries for nested collections,
-     related products, category-based recommendations, and historical purchase extraction.
+How IBM Bob saved the day:
+Instead of getting blocked, Bob diagnosed the issue and built a self-contained, responsive
+Single Page Web Application (`index.html`) backed by a lightweight PowerShell HTTP server
+(`server.ps1`) running on `http://localhost:3000/`.
 
-2. Business Service Layer (`com.ebookstore.service`):
-   - `AuthService`: Password hashing via BCrypt, HMAC-SHA256 bearer token issuance/verification,
-     welcome bonus points allocation.
-   - `CatalogueService`: Multi-criteria Specification filtering, delivery lead-time math,
-     and history-driven recommendation algorithms.
-   - `CartService`: Real-time inventory bounds validation, atomic quantity updates,
-     and cart line-item aggregations.
-   - `AddressService`: User-scoped delivery address CRUD with strict ownership verification.
-   - `OrderService`:
-     * Checkout engine: Stock reservation, points-to-currency discount conversion (1 pt = ₹1).
-     * Payment processor: Status transitions, 5% loyalty reward calculations.
-     * Buy-In-Again helper: Re-populates the cart seamlessly from prior orders.
-     * 48-Hour Cancellation engine: Date verification, stock restoration, and refund logic.
-
-3. REST Controller Layer (`com.ebookstore.controller`):
-   - RESTful controllers annotated with SpringDoc OpenAPI `@Operation` and `@Tag` metadata.
-   - Global exception handling (`GlobalExceptionHandler`) providing RFC-7807 compliant JSON errors.
-
-4. Security & Middleware (`com.ebookstore.security`):
-   - Custom `AuthInterceptor` intercepting protected routes while keeping public catalogue
-     and authentication endpoints open.
-   - Secure cryptographic signing using HMAC-SHA256 (`TokenService`).
+This allowed me to instantly test all 12 customer journeys in my browser—searching books,
+adding to basket, redeeming points at checkout, completing payments, and testing 'Buy In Again'."
 
 --------------------------------------------------------------------------------
-STEP 4: DATABASE CONFIGURATION & SAMPLE DATA SEEDER
+[02:45 - 03:20] 5. LOCALIZATION & CURRENCY REFACTORING (INR ₹)
 --------------------------------------------------------------------------------
-1. Configuration (`application.properties`):
-   - Configured for PostgreSQL (default) and H2 in-memory database (for testing and local demo).
-   - Configured SpringDoc Swagger UI routes at `/swagger-ui.html` and `/api-docs`.
+"When I needed to adapt the entire application to Indian Rupees (₹) with Indian pricing,
+Indian addresses, and updated points conversion rules:
 
-2. Automated Data Seeder (`DataInitializer`):
-   - Seeds 6 diverse book categories and 6 prestigious publishing brands.
-   - Seeds 16 popular book titles with realistic pricing, inventory stocks, and descriptions.
-   - Seeds a pre-configured demo user (`rahul@ebookstore.com`) with 350 loyalty points,
-     a saved delivery address in Bengaluru, and a completed historical order to allow
-     instant demonstration of the recommendation engine and "Buy In Again" features.
+How IBM Bob helped me:
+Bob executed surgical edits across the data seeder (`DataInitializer.java`), application
+properties, and the frontend UI. In one go, all prices were updated to realistic INR values
+(e.g., ₹1,499, ₹899, ₹499), loyalty conversion was set to 1 Point = ₹1 discount, and Indian
+payment options (UPI, Net Banking) were integrated seamlessly."
 
 --------------------------------------------------------------------------------
-STEP 5: COMPREHENSIVE AUTOMATED TESTING
+[03:20 - 04:00] 6. AUTOMATED TESTING, GIT CHECK-IN & WRAP-UP
 --------------------------------------------------------------------------------
-IBM Bob generated exhaustive unit and integration test suites:
-- `AuthServiceTest`: Verifies user registration, duplicate email rejection, BCrypt verification.
-- `CatalogueServiceTest`: Validates keyword search, category filtering, and recommendation logic.
-- `CartServiceTest`: Validates inventory threshold validation and subtotal calculations.
-- `OrderServiceTest`: Validates points redemption discounts, card payments, loyalty point accrual,
-  and 48-hour order cancellation restoring inventory and refunding points.
-- `EbookstoreIntegrationTest`: Full end-to-end MockMvc integration test simulating the entire
-  customer journey: Register -> Browse -> Cart -> Address -> Checkout -> Pay -> Buy Again -> Cancel.
+"Finally, for project validation and Git delivery:
+- Bob generated thorough JUnit 5 and Mockito unit tests, plus an end-to-end
+  `EbookstoreIntegrationTest` verifying the full checkout lifecycle.
+- When Git was missing from the command line, Bob installed Git using Windows Package
+  Manager (`winget`), configured my identity, and pushed all 44 source files to my GitHub
+  repository under both `main` and `feature/api-implementation` branches.
 
---------------------------------------------------------------------------------
-STEP 6: INTERACTIVE LOCAL WEB APPLICATION & INR LOCALIZATION
---------------------------------------------------------------------------------
-To enable immediate interactive verification without external dependencies:
-1. Built a modern, responsive Single Page Application (`index.html`) featuring:
-   - Full Indian Rupee (₹) pricing and currency formatting.
-   - Real-time shopping basket and loyalty points discount calculator.
-   - Intuitive modal dialogs for product details, related books, checkout, and order history.
-   - Working "Buy In Again" and 48-hour order cancellation triggers.
-2. Lightweight PowerShell HTTP Server (`server.ps1`) serving the application on `http://localhost:3000/`.
-
---------------------------------------------------------------------------------
-STEP 7: VERSION CONTROL, GITHUB REPOSITORY & PR CREATION
---------------------------------------------------------------------------------
-1. Installed and configured Git version control on the development machine.
-2. Initialized repository, committed 44 source files with descriptive commit message.
-3. Connected remote origin: `https://github.com/kumarprince08200-rgb/ebookstore-platform.git`.
-4. Pushed `main` branch and created/pushed feature branch `feature/api-implementation`.
-5. Created Pull Request link ready for manager evaluation.
+Conclusion:
+Working with IBM Bob felt like pair-programming with a senior software architect. It not
+only wrote clean, modular code but also proactively diagnosed environment blockers,
+refactored requirements on the fly, and automated the Git release workflow."
 
 ================================================================================
-END OF DOCUMENT
+END OF SCRIPT
 ================================================================================
